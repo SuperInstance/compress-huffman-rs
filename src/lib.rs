@@ -11,6 +11,7 @@
 //! - [`canonical`] — Canonical Huffman code assignment and serialization helpers.
 //! - [`encode`] — Bit-level encoding using Huffman codes.
 //! - [`decode`] — Bit-level decoding using Huffman trees.
+//! - [`pack`] — One call to compress to bytes and back, with damage detection.
 //!
 //! # Quick Start
 //!
@@ -39,6 +40,7 @@ pub mod canonical;
 pub mod decode;
 pub mod encode;
 pub mod frequency;
+pub mod pack;
 pub mod tree;
 
 pub use canonical::CanonicalCodes;

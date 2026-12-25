@@ -36,7 +36,7 @@ impl CanonicalCodes {
                 code += 1;
                 code <<= len - prev_len;
             }
-            map.insert(symbol, (code, len));
+            map.entry(symbol).or_insert((code, len));
             prev_len = len;
         }
 
@@ -46,7 +46,13 @@ impl CanonicalCodes {
     /// Build canonical codes from explicit code lengths.
     ///
     /// The `lengths` slice contains `(symbol, code_length)` pairs.
+    ///
+    /// # Panics
+    ///
+    /// If a length is 0 or over 64, or there are more short codes than a
+    /// prefix code can hold.
     pub fn from_lengths(lengths: &[(u8, u8)]) -> Self {
+        assert!(valid_lengths(lengths), "not a prefix code: {lengths:?}");
         let mut sorted = lengths.to_vec();
         sorted.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
 
@@ -59,7 +65,7 @@ impl CanonicalCodes {
                 code += 1;
                 code <<= len - prev_len;
             }
-            map.insert(symbol, (code, len));
+            map.entry(symbol).or_insert((code, len));
             prev_len = len;
         }
 
@@ -111,6 +117,18 @@ impl CanonicalCodes {
     }
 }
 
+/// Whether every length is 1 to 64 and the Kraft sum is at most one.
+pub(crate) fn valid_lengths(lengths: &[(u8, u8)]) -> bool {
+    let mut used: u128 = 0;
+    lengths.iter().all(|&(_, len)| {
+        if !(1..=64).contains(&len) {
+            return false;
+        }
+        used += 1u128 << (64 - len);
+        used <= 1u128 << 64
+    })
+}
+
 /// Build a code map directly from tree traversal (non-canonical).
 ///
 /// This produces codes that match the tree's actual structure, suitable
@@ -124,7 +142,7 @@ pub fn tree_codes(tree: &HuffmanTree) -> CodeMap {
 fn walk_tree(node: &Node, code: u64, len: u8, map: &mut CodeMap) {
     match node.symbol() {
         Some(symbol) => {
-            map.insert(symbol, (code, len.max(1)));
+            map.entry(symbol).or_insert((code, len.max(1)));
         }
         None => {
             if let Some(left) = node.left() {

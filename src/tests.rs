@@ -1,6 +1,7 @@
 //! Comprehensive test suite for compress-huffman-rs.
 
 #[cfg(test)]
+#[allow(clippy::module_inception)]
 mod tests {
     use crate::{canonical, decode, encode, frequency, tree};
 
@@ -120,7 +121,7 @@ mod tests {
         let ft = frequency::FrequencyTable::from_data(b"aaaaaaaabbbbccd");
         let htree = tree::HuffmanTree::from_frequency_table(&ft).unwrap();
         let mut lengths = htree.code_lengths();
-        lengths.sort_by(|a, b| a.1.cmp(&b.1));
+        lengths.sort_by_key(|a| a.1);
         assert_eq!(lengths[0].1, 1); // most frequent symbol gets shortest code
     }
 
