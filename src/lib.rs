@@ -35,15 +35,15 @@ pub type Code = (u64, u8);
 /// A mapping from byte symbols to their Huffman codes.
 pub type CodeMap = HashMap<u8, Code>;
 
+pub mod canonical;
+pub mod decode;
+pub mod encode;
 pub mod frequency;
 pub mod tree;
-pub mod canonical;
-pub mod encode;
-pub mod decode;
 
+pub use canonical::CanonicalCodes;
 pub use frequency::FrequencyTable;
 pub use tree::HuffmanTree;
-pub use canonical::CanonicalCodes;
 
 #[cfg(test)]
 mod tests;

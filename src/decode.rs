@@ -47,11 +47,7 @@ pub fn decode(bits: &[u8], bit_length: usize, tree: &HuffmanTree) -> Option<Vec<
 }
 
 /// Decode assuming canonical ordering — rebuilds tree from code lengths.
-pub fn decode_canonical(
-    bits: &[u8],
-    bit_length: usize,
-    lengths: &[(u8, u8)],
-) -> Option<Vec<u8>> {
+pub fn decode_canonical(bits: &[u8], bit_length: usize, lengths: &[(u8, u8)]) -> Option<Vec<u8>> {
     let tree = rebuild_tree_from_lengths(lengths)?;
     decode(bits, bit_length, &tree)
 }
@@ -92,8 +88,7 @@ pub fn rebuild_tree_from_lengths(lengths: &[(u8, u8)]) -> Option<HuffmanTree> {
         }
 
         type CodeEntry = (u64, u8, u8);
-        let (mut lefts, mut rights): (Vec<CodeEntry>, Vec<CodeEntry>) =
-            (Vec::new(), Vec::new());
+        let (mut lefts, mut rights): (Vec<CodeEntry>, Vec<CodeEntry>) = (Vec::new(), Vec::new());
 
         for &(c, l, s) in codes {
             if l == depth {
@@ -109,13 +104,19 @@ pub fn rebuild_tree_from_lengths(lengths: &[(u8, u8)]) -> Option<HuffmanTree> {
         }
 
         let left = if lefts.is_empty() {
-            Box::new(Node::Leaf { symbol: 0, weight: 0 })
+            Box::new(Node::Leaf {
+                symbol: 0,
+                weight: 0,
+            })
         } else {
             Box::new(build_tree(&lefts, depth + 1)?)
         };
 
         let right = if rights.is_empty() {
-            Box::new(Node::Leaf { symbol: 0, weight: 0 })
+            Box::new(Node::Leaf {
+                symbol: 0,
+                weight: 0,
+            })
         } else {
             Box::new(build_tree(&rights, depth + 1)?)
         };

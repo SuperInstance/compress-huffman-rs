@@ -1,8 +1,8 @@
 //! Canonical Huffman code assignment and serialization helpers.
 
+use crate::tree::{HuffmanTree, Node};
 use crate::Code;
 use crate::CodeMap;
-use crate::tree::{HuffmanTree, Node};
 use crate::FrequencyTable;
 
 /// Canonical Huffman codes derived from a Huffman tree.
@@ -63,7 +63,10 @@ impl CanonicalCodes {
             prev_len = len;
         }
 
-        CanonicalCodes { map, lengths: sorted }
+        CanonicalCodes {
+            map,
+            lengths: sorted,
+        }
     }
 
     /// Get the canonical code for a symbol.
