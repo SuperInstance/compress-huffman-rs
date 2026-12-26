@@ -15,3 +15,18 @@ assert_eq!(decompress(&packed).unwrap(), b"hello huffman");
 - Huffman spends at least one bit per byte, so a run of one byte only shrinks to an eighth.
 
 ## License\n\nMIT OR Apache-2.0
+
+## Install
+
+```bash
+cargo add compress-huffman-rs@0.2.1
+```
+
+**Latest release:** [0.2.1](https://docs.rs/compress-huffman-rs/0.2.1) · [source](https://github.com/SuperInstance/compress-huffman-rs) · [changelog](https://github.com/SuperInstance/compress-huffman-rs/blob/main/CHANGELOG.md)
+
+## Version history
+
+| Version | Released | What changed |
+|---|---|---|
+| 0.2.1 | 2026-12-25 | Licence: MIT, everywhere and only MIT. Visitor-facing README. |
+| 0.1.0 | 2026-06-07 | See the changelog. |
