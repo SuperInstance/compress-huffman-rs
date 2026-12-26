@@ -9,6 +9,6 @@ repository = "https://github.com/SuperInstance/compress-huffman-rs"
 readme = "README.md"
 keywords = ["huffman", "compression", "encoding", "canonical", "entropy"]
 categories = ["algorithms", "compression", "data-structures"]
-license = "MIT OR Apache-2.0"
+license = "MIT"
 
 [dev-dependencies]
