@@ -1,8 +1,9 @@
 //! Comprehensive test suite for compress-huffman-rs.
 
 #[cfg(test)]
+#[allow(clippy::module_inception)]
 mod tests {
-    use crate::{encode, decode, frequency, tree, canonical};
+    use crate::{canonical, decode, encode, frequency, tree};
 
     /// Helper: round-trip encode/decode using tree codes.
     fn round_trip(data: &[u8]) -> Vec<u8> {
@@ -120,7 +121,7 @@ mod tests {
         let ft = frequency::FrequencyTable::from_data(b"aaaaaaaabbbbccd");
         let htree = tree::HuffmanTree::from_frequency_table(&ft).unwrap();
         let mut lengths = htree.code_lengths();
-        lengths.sort_by(|a, b| a.1.cmp(&b.1));
+        lengths.sort_by_key(|a| a.1);
         assert_eq!(lengths[0].1, 1); // most frequent symbol gets shortest code
     }
 
@@ -144,8 +145,11 @@ mod tests {
         let lengths = codes.lengths();
         // Lengths should be sorted (non-decreasing)
         for i in 1..lengths.len() {
-            assert!(lengths[i].1 >= lengths[i - 1].1,
-                "lengths not sorted: {:?}", lengths);
+            assert!(
+                lengths[i].1 >= lengths[i - 1].1,
+                "lengths not sorted: {:?}",
+                lengths
+            );
         }
     }
 
@@ -161,14 +165,18 @@ mod tests {
         let entries: Vec<_> = map.iter().collect();
         for i in 0..entries.len() {
             for j in 0..entries.len() {
-                if i == j { continue; }
+                if i == j {
+                    continue;
+                }
                 let (code_i, len_i) = *entries[i].1;
                 let (code_j, len_j) = *entries[j].1;
                 if len_i <= len_j {
                     let shifted = code_j >> (len_j - len_i);
-                    assert_ne!(code_i, shifted,
+                    assert_ne!(
+                        code_i, shifted,
                         "prefix violation: {:?} is prefix of {:?}",
-                        entries[i], entries[j]);
+                        entries[i], entries[j]
+                    );
                 }
             }
         }
@@ -182,15 +190,17 @@ mod tests {
         let codes = canonical::CanonicalCodes::from_tree(&htree);
         let bits = codes.expected_bits(&ft);
         // Should be less than 9 * 8 (uncompressed)
-        assert!(bits < 72.0, "expected bits {bits} not less than uncompressed 72");
+        assert!(
+            bits < 72.0,
+            "expected bits {bits} not less than uncompressed 72"
+        );
     }
 
     #[test]
     fn test_canonical_from_lengths() {
         // Explicit code lengths: a=2, b=2, c=3, d=3
-        let codes = canonical::CanonicalCodes::from_lengths(&[
-            (b'a', 2), (b'b', 2), (b'c', 3), (b'd', 3),
-        ]);
+        let codes =
+            canonical::CanonicalCodes::from_lengths(&[(b'a', 2), (b'b', 2), (b'c', 3), (b'd', 3)]);
         // Canonical: a=00, b=01, c=100, d=101
         assert_eq!(codes.get(&b'a'), Some(&(0b00, 2)));
         assert_eq!(codes.get(&b'b'), Some(&(0b01, 2)));
@@ -200,9 +210,7 @@ mod tests {
 
     #[test]
     fn test_canonical_max_code_length() {
-        let codes = canonical::CanonicalCodes::from_lengths(&[
-            (b'a', 1), (b'b', 2), (b'c', 5),
-        ]);
+        let codes = canonical::CanonicalCodes::from_lengths(&[(b'a', 1), (b'b', 2), (b'c', 5)]);
         assert_eq!(codes.max_code_length(), 5);
     }
 
@@ -241,7 +249,8 @@ mod tests {
 
     #[test]
     fn test_roundtrip_long_text() {
-        let data = b"In the beginning was the Word, and the Word was with God, and the Word was God.";
+        let data =
+            b"In the beginning was the Word, and the Word was with God, and the Word was God.";
         assert_eq!(data.as_slice(), round_trip(data).as_slice());
     }
 
@@ -276,8 +285,12 @@ mod tests {
         let codes = canonical::CanonicalCodes::from_tree(&htree);
         let encoded_bits = encode::encoded_bit_length(data, &codes);
         let uncompressed_bits = data.len() * 8;
-        assert!(encoded_bits < uncompressed_bits,
-            "encoded {} bits >= uncompressed {} bits", encoded_bits, uncompressed_bits);
+        assert!(
+            encoded_bits < uncompressed_bits,
+            "encoded {} bits >= uncompressed {} bits",
+            encoded_bits,
+            uncompressed_bits
+        );
     }
 
     #[test]

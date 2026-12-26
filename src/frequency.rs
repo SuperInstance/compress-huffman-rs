@@ -88,7 +88,7 @@ impl FrequencyTable {
     pub fn most_frequent(&self) -> Option<(u8, usize)> {
         self.counts
             .iter()
-            .max_by_key(|&(_, c)| c)
+            .max_by_key(|&(&b, &c)| (c, std::cmp::Reverse(b)))
             .map(|(&b, &c)| (b, c))
     }
 }

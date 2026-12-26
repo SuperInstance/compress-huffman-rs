@@ -55,12 +55,18 @@ impl Node {
 #[derive(Debug, Clone, Eq, PartialEq)]
 struct HeapNode {
     node: Node,
+    /// Creation order. It breaks ties, so equal counts always give one tree.
+    order: usize,
 }
 
 impl Ord for HeapNode {
     fn cmp(&self, other: &Self) -> Ordering {
         // Reverse: smaller weight = higher priority
-        other.node.weight().cmp(&self.node.weight())
+        other
+            .node
+            .weight()
+            .cmp(&self.node.weight())
+            .then_with(|| other.order.cmp(&self.order))
     }
 }
 
@@ -80,7 +86,8 @@ impl HuffmanTree {
     /// Build a Huffman tree from a frequency table.
     ///
     /// Returns `None` if the frequency table is empty.
-    /// For a single symbol, a degenerate tree is produced.
+    /// For a single symbol, both branches of the root are that symbol.
+    /// The same counts always give the same tree.
     pub fn from_frequency_table(ft: &FrequencyTable) -> Option<Self> {
         if ft.total() == 0 {
             return None;
@@ -88,8 +95,11 @@ impl HuffmanTree {
 
         let mut heap: BinaryHeap<HeapNode> = BinaryHeap::new();
 
-        for (&symbol, &count) in ft.iter() {
+        let mut symbols: Vec<(u8, usize)> = ft.iter().map(|(&s, &c)| (s, c)).collect();
+        symbols.sort_unstable();
+        for (order, &(symbol, count)) in symbols.iter().enumerate() {
             heap.push(HeapNode {
+                order,
                 node: Node::Leaf {
                     symbol,
                     weight: count,
@@ -97,32 +107,33 @@ impl HuffmanTree {
             });
         }
 
-        // If only one symbol, create a degenerate tree with one leaf
-        if heap.len() == 1 {
-            let only = heap.pop().unwrap().node;
+        // With one symbol, the other branch is the same symbol, so that no
+        // input can decode to a byte that was never counted.
+        if let [(symbol, count)] = symbols[..] {
+            let leaf = |weight| Box::new(Node::Leaf { symbol, weight });
             return Some(HuffmanTree {
                 root: Node::Internal {
-                    weight: only.weight(),
-                    left: Box::new(only),
-                    right: Box::new(Node::Leaf {
-                        symbol: 0,
-                        weight: 0,
-                    }),
+                    weight: count,
+                    left: leaf(count),
+                    right: leaf(0),
                 },
             });
         }
 
+        let mut order = symbols.len();
         while heap.len() > 1 {
             let a = heap.pop().unwrap().node;
             let b = heap.pop().unwrap().node;
             let weight = a.weight() + b.weight();
             heap.push(HeapNode {
+                order,
                 node: Node::Internal {
                     weight,
                     left: Box::new(a),
                     right: Box::new(b),
                 },
             });
+            order += 1;
         }
 
         let root = heap.pop().unwrap().node;

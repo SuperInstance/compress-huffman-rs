@@ -11,6 +11,7 @@
 //! - [`canonical`] — Canonical Huffman code assignment and serialization helpers.
 //! - [`encode`] — Bit-level encoding using Huffman codes.
 //! - [`decode`] — Bit-level decoding using Huffman trees.
+//! - [`pack`] — One call to compress to bytes and back, with damage detection.
 //!
 //! # Quick Start
 //!
@@ -35,15 +36,16 @@ pub type Code = (u64, u8);
 /// A mapping from byte symbols to their Huffman codes.
 pub type CodeMap = HashMap<u8, Code>;
 
-pub mod frequency;
-pub mod tree;
 pub mod canonical;
-pub mod encode;
 pub mod decode;
+pub mod encode;
+pub mod frequency;
+pub mod pack;
+pub mod tree;
 
+pub use canonical::CanonicalCodes;
 pub use frequency::FrequencyTable;
 pub use tree::HuffmanTree;
-pub use canonical::CanonicalCodes;
 
 #[cfg(test)]
 mod tests;

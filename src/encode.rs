@@ -27,13 +27,13 @@ pub fn encode(data: &[u8], codes: &CanonicalCodes) -> Encoded {
 /// Encode using a raw code map (for advanced usage).
 pub fn encode_with_map(data: &[u8], map: &CodeMap) -> Encoded {
     let mut bits: Vec<u8> = Vec::new();
-    let mut current: u64 = 0;
+    let mut current: u128 = 0;
     let mut current_len: u8 = 0;
     let mut total_bits: usize = 0;
 
     for &symbol in data {
         let (code, len) = map[&symbol];
-        current = (current << len) | code;
+        current = (current << len) | u128::from(code);
         current_len += len;
 
         while current_len >= 8 {
