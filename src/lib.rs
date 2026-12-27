@@ -28,6 +28,7 @@
 //! assert_eq!(data.as_slice(), decoded.as_slice());
 //! ```
 
+#![forbid(unsafe_code)]
 use std::collections::HashMap;
 
 /// A Huffman code represented as (bits_value, bit_length).
